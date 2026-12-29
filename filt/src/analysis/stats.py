@@ -39,5 +39,6 @@ plt.title("frequency of ligands")
 
 plt.yscale('log')
 
+print("loading graph")
 plt.show()
 

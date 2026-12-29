@@ -7,7 +7,7 @@ import os
 cluster_ents = set(json.load(open("dat/clusters-by-entity-70.json")))
 print("number of entities in cluster file: ", len(cluster_ents))
 
-with open("dat/struct/ents.txt") as f:
+with open("dat/struct/ents2.txt") as f:
 	pdb_ents = set(f.readlines())
 
 pdb_ents = {ent.strip().upper() for ent in pdb_ents}
@@ -35,9 +35,18 @@ for pdb in missing_entys_pdbs:
 
 print("1.: ", len(missing_entys))
 print("number of pdbs represented by 1.: ", len(missing_entys_pdbs))
-print("confirmation that all missing entities in 1. come from missing pdbs", len(missing_pdbs))
+print("confirmation that all missing entities in 1. come from missing pdbs: ", len(missing_pdbs))
 
 print("2.: ", len(missing_entys2))
 print("number of pdbs represented by 2.: ", len(missing_entys_pdbs2))
 
+with open("dat/notfound.txt") as f:
+	lins = f.readlines()[0].split(', ')
+	nt = {l[3:7].upper() for l in lins}
 
+print("number of PDBs that were not found when clustering: ", len(lins))
+
+m = missing_entys_pdbs
+
+print(len(m-nt))
+print(len(nt-m))

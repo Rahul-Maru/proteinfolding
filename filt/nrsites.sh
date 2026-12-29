@@ -8,12 +8,36 @@
 # USAGE:
 #	script must be run from the bio/filt/ directory
 #   . nrsites.sh            run the whole pipeline
-#   . nrsites.sh <step>     start from <step> and run everything after it
+#   . nrsites.sh <step>     start from <step> and run everything after it (see below)
+#   . nrsites.sh -h         print this usage section and exit (also --help)
+#
+# OUTPUT -- ./out/NRsites.tar.gz
+#
+# VALID STEPS:
+#	. move_old					|	archives old database to ./dat/struct/old3/
+#	. cluster_file_download		|	downloads file that contains PDB cluster data
+#	. mkdirs					|	makes directories within ./dat/struct/
+#	. pdb						|	downloads the entire PDB via rsync in .pdb/.ent format
+#	. unzip						|	unzips the downloaded PDB archive
+#	. extract					|	extracts binding sites from the PDB proteins
+#	. sortbsites				|	sorts binding sites into subdirs based on PDB ID
+#	. filter					|	filters out unwanted binding sites
+#	. clusterize				|	clusters the binding sites based on cluster file
+#	. reprs						|	chooses representative from each cluster
+#	. move_reprs				|	moves representative binding site data to ./dat/struct/representative-binding-sites
+#	. move_lig					|	adds ligand data to binding sites
+#	. compress					|	compresses output directory into ./out/NRsites.tar.gz
+
 
 shopt -s nullglob
 
 root=$(pwd)
-n=4   # number of parallel workers; raise on a bigger machine
+n=4   # number of parallel workers
+
+# prints the USAGE comment block at the top of this file
+usage() {
+	sed -n '/^# USAGE:/,/^[^#]/{ /^[^#]/d; s/^#//; p; }' "${BASH_SOURCE[0]}"
+}
 
 timed() {
 	t0=$SECONDS
@@ -48,7 +72,7 @@ cluster_file_download() {
 	echo "downloading cluster-file"
 	timed curl -sO https://cdn.rcsb.org/resources/sequence/clusters/clusters-by-entity-70.txt
 	printf "done\n\n"
-	echo "cluster-file downloaded on $(date +%d/%m/%Y) (dd/mm/yy)" > ../README.md
+	echo "cluster-file downloaded on $(date +%d/%m/%Y) (dd/mm/yy)" > ../DOWNLOAD_DATES.txt
 }
 
 mkdirs() {
@@ -62,7 +86,7 @@ pdb() {
 	echo "downloading pdb via rsync"
 	timed "$root/src/rsyncPDB.sh"
 
-	echo "PDB files downloaded via rsync on $(date +%d/%m/%Y)" >> ../../README.md
+	echo "PDB files downloaded via rsync on $(date +%d/%m/%Y)" >> ../../DOWNLOAD_DATES.txt
 }
 
 unzip() {
@@ -161,6 +185,12 @@ compress() {
 }
 
 # input validation
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+	usage
+	# works whether the script was sourced (return) or executed (exit)
+	return 0 2>/dev/null || exit 0
+fi
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	echo "script must be run via: . nrsites.sh  NOT:  ./nrsites.sh"

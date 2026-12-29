@@ -11,6 +11,7 @@ filt/dat/struct/*/
 filt/dat/struct/*.txt
 filt/dat/struct/xa*
 filt/dat/struct/logs
+filt/DOWNLOAD_DATES.txt
 hsm/outs/autodock/*/
 ahsm/crd/SiteDesign-main/
 CLAUDE.md
