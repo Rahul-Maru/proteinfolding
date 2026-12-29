@@ -10,4 +10,4 @@ It does this by clustering the binding-sites according to the 70%-sequence-simil
 This repo also contains several debugging scripts to verify the correctness of the output.
 
 ## How to Run
-This script must be run from the `bio/filt/` directory. To run it, simply run `. nrsite.sh <step>`, where <step> is the step to start from (leave blank to start from the beginning). See the script for more details.
+This script must be run from the `bio/filt/` directory. To run it, simply run `./nrsite.sh <step>`, where <step> is the step to start from (leave blank to start from the beginning). See the script for more details.
